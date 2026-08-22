@@ -5,6 +5,7 @@ import { MotionControl } from './components/MotionControl';
 import { ProcessingOverlay } from './components/ProcessingOverlay';
 import { ResultViewer } from './components/ResultViewer';
 import { ApiSettingsModal } from './components/ApiSettingsModal';
+import { LandingPage } from './components/LandingPage';
 import {
   executeWireflowWorkflow,
   checkBackendConfigStatus,
@@ -76,6 +77,9 @@ export default function App() {
   });
 
   const [isApiModalOpen, setIsApiModalOpen] = useState(false);
+
+  // Landing page ditampilkan lebih dulu, lalu masuk ke tools generator
+  const [view, setView] = useState<'landing' | 'tools'>('landing');
 
   // Model & Media Inputs
   const [models] = useState<KlingModelConfig[]>(WIREFLOW_MODELS);
@@ -244,6 +248,17 @@ export default function App() {
 
   const selectedModel = models.find((m) => m.id === selectedModelId) || models[0];
 
+  if (view === 'landing') {
+    return (
+      <LandingPage
+        onStart={() => {
+          setView('tools');
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
+
   return (
     <main
       id="tools-motion-app"
@@ -253,14 +268,19 @@ export default function App() {
       <div className="w-full max-w-md flex flex-col gap-4 pb-8">
         {/* HEADER WITH TITLE & DIRECT ENGINE BADGE */}
         <header id="main-header" className="flex items-center justify-between pt-1 px-1">
-          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setView('landing')}
+            aria-label="Kembali ke halaman utama"
+            className="flex items-center gap-2 cursor-pointer active:scale-95 transition-transform"
+          >
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center shadow-lg glow-purple">
               <Zap className="w-4 h-4 text-white" />
             </div>
             <h1 className="text-lg sm:text-xl font-black tracking-tight text-white uppercase">
               TOOLS MOTION
             </h1>
-          </div>
+          </button>
 
           {/* DIRECT API BADGE / MODAL TRIGGER */}
           <button
